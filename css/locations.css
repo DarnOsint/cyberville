@@ -1,0 +1,143 @@
+/* ============================================================
+   Cyberville — city pages
+   ============================================================ */
+
+.city-hero {
+  padding-bottom: 64px;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  font-size: 0.82rem;
+  color: var(--ink-faint);
+}
+
+.breadcrumb a {
+  color: var(--ink-soft);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.breadcrumb span[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.city-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.city-split h2 {
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  margin-bottom: 14px;
+  letter-spacing: -0.01em;
+}
+
+.city-split > div > p {
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.city-split .feature-list {
+  margin-top: 22px;
+}
+
+.city-contact-card {
+  position: sticky;
+  top: calc(var(--header-h) + 20px);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+}
+
+.city-contact-card h3 {
+  font-size: 1.15rem;
+  margin-bottom: 16px;
+}
+
+.city-contact-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.city-contact-list small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  margin-bottom: 1px;
+}
+
+.city-contact-list a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.city-contact-list strong {
+  color: var(--ink);
+}
+
+.city-contact-card .btn {
+  width: 100%;
+}
+
+.city-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.city-links a {
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.city-links a:hover {
+  color: var(--accent);
+}
+
+.city-links a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Location cards on the homepage become links */
+a.loc-card {
+  display: block;
+  color: inherit;
+}
+
+a.loc-card:hover {
+  color: inherit;
+}
+
+a.loc-card:hover h3 {
+  color: var(--accent);
+}
+
+@media (max-width: 860px) {
+  .city-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .city-contact-card {
+    position: static;
+  }
+}

@@ -7,6 +7,9 @@ Official landing page for **Cyberville**, a software development, cybersecurity 
 ## Projects slider
 The "Our Work" slider in `index.html` lists live client projects and products from the team's repositories. To add or remove a project, edit the `<article class="proj-card">` entries in that section.
 
+## Location pages
+`locations/` holds the city pages served at `/locations/lagos`, `/locations/ibadan`, `/locations/juba`, `/locations/nairobi` and `/locations/addis-ababa` (clean URLs are enabled in `vercel.json`). Each page has unique copy, FAQs and JSON-LD (`ProfessionalService`, `BreadcrumbList`, `FAQPage`), and is listed in `sitemap.xml`. They are linked from the Locations section on the homepage.
+
 ## Contact
 - Primary contact / WhatsApp: +234 707 050 2236
 - Enquiries / WhatsApp: +211 928 000 601 · +211 922 734 334
