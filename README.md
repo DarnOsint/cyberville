@@ -1,33 +1,36 @@
 # Cyberville — Landing Page
 
-Official landing page for **Cyberville**, a software development company based in Juba, South Sudan. We build software for pharmacies, hospitals, malls and startups.
+Official landing page for **Cyberville**, a software development, cybersecurity and training company headquartered in Lagos, Nigeria and Juba, South Sudan, operating across Nigeria, South Sudan, Kenya and Ethiopia. We build websites, software, mobile and web applications, accounting and ERP systems, install CCTV, and deliver penetration testing, security audits and corporate training.
 
 **Live site:** [cyberville.tech](https://cyberville.tech)
 
-## Featured Work
-- **Global Pharmacy** — Pharmacy management software
-- **BMG Tours** — Company website
-- **Jambah** — [jambah.app](https://jambah.app)
-- **GurushNOW** — [gurushnow.com](https://gurushnow.com)
-- **TheSeaPride** — [theseapride.com](https://theseapride.com) + restaurant operating system ([theseapride.online](https://theseapride.online))
-- **Beeshop's Place** — [beeshopsplace.com](https://beeshopsplace.com) + restaurant operating system ([beeshops-restaurantos.vercel.app](https://beeshops-restaurantos.vercel.app))
+## Projects slider
+The "Our Work" slider in `index.html` lists live client projects and products from the team's repositories. To add or remove a project, edit the `<article class="proj-card">` entries in that section.
 
 ## Contact
-- Phone / WhatsApp: +211 92 273 4334
+- Primary contact / WhatsApp: +234 707 050 2236
+- Enquiries / WhatsApp: +211 928 000 601 · +211 922 734 334
 - Email: enquires@cyberville.tech
-- Instagram / TikTok: @cybervillejuba
+- Instagram: [@cybervilletech_](https://www.instagram.com/cybervilletech_/)
+- TikTok / X / Facebook: @cybervilletech
+
+## Locations
+- Lagos, Nigeria
+- Juba, South Sudan
+- Addis Ababa, Ethiopia
+- Nairobi, Kenya
 
 ## Tech Stack
 - Pure HTML, CSS & vanilla JS — zero dependencies, zero build step
-- Google Fonts (Sora + Inter)
+- Google Fonts (Archivo)
 - Custom SVG logo & favicon (assets/)
 - Fully responsive, accessible (WCAG-minded) and SEO-optimized
 
 ## SEO Features
-- Keyword-targeted title/meta for "software company in Juba, South Sudan" searches
-- JSON-LD structured data: `ProfessionalService`, `WebSite`, `FAQPage`
+- Keyword-targeted title/meta for "software development company in Nigeria and South Sudan" searches
+- JSON-LD structured data: `Organization` with all four operating countries
 - Open Graph + Twitter card with generated share image (`assets/og-image.png`)
-- Local signals: geo meta tags, address, phone in `tel:` format
+- Local signals: address, phone in `tel:` format
 - `robots.txt` + `sitemap.xml`
 - FAQ section targeting real customer questions
 - Fast: single page, no frameworks, inline CSS
@@ -35,9 +38,9 @@ Official landing page for **Cyberville**, a software development company based i
 ### After deploying to Vercel (one-time)
 1. **Google Search Console** — [search.google.com/search-console](https://search.google.com/search-console) → add property `cyberville.tech` (Domain type) → verify with the TXT record it gives you at your domain registrar → submit `https://cyberville.tech/sitemap.xml`
 2. **Bing Webmaster Tools** — import directly from Google Search Console at [bing.com/webmasters](https://www.bing.com/webmasters)
-3. **Google Business Profile** — create one for "Cyberville" in Juba; link it to cyberville.tech. This is the single biggest local ranking factor.
+3. **Google Business Profile** — create one for "Cyberville" in Lagos and Juba; link it to cyberville.tech. This is the single biggest local ranking factor.
 4. Add your website link to your Instagram, TikTok, Facebook and X bios (social signals + backlinks).
-5. Ask Global Pharmacy, BMG Tours, Jambah, GurushNOW, TheSeaPride and Beeshop's Place to link back to cyberville.tech — real client backlinks boost rankings.
+5. Ask Global Pharmacy, BMG Tours, Jambah, TheSeaPride and your POS clients to link back to cyberville.tech — real client backlinks boost rankings.
 
 Rankings take a few weeks after indexing. Search Console shows exactly which queries you appear for.
 
@@ -63,3 +66,5 @@ This is a static site — Vercel auto-detects it with no configuration:
    - `CNAME` record: `www` → `cname.vercel-dns.com`
 
 Vercel provisions free SSL automatically.
+
+No PWA: the site deliberately has no web manifest or service worker.

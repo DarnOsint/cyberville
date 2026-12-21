@@ -75,6 +75,63 @@
     counters.forEach((c) => counterObserver.observe(c));
   }
 
+  // ---- Projects slider ----
+  const track = document.getElementById("projects-track");
+  if (track) {
+    const prevBtn = document.getElementById("projects-prev");
+    const nextBtn = document.getElementById("projects-next");
+    const thumb = document.getElementById("projects-thumb");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let timer = null;
+
+    const stepSize = () => {
+      const card = track.querySelector(".proj-card");
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      return card ? card.getBoundingClientRect().width + gap : track.clientWidth;
+    };
+
+    const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+
+    const updateThumb = () => {
+      const ratio = track.clientWidth / track.scrollWidth;
+      const max = track.scrollWidth - track.clientWidth;
+      const pos = max > 0 ? track.scrollLeft / max : 0;
+      thumb.style.width = Math.min(ratio, 1) * 100 + "%";
+      thumb.style.left = pos * (1 - Math.min(ratio, 1)) * 100 + "%";
+    };
+
+    const next = () => {
+      if (atEnd()) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollBy({ left: stepSize(), behavior: "smooth" });
+    };
+
+    const stop = () => {
+      clearInterval(timer);
+      timer = null;
+    };
+
+    const start = () => {
+      if (reduceMotion || timer) return;
+      timer = setInterval(next, 4500);
+    };
+
+    prevBtn.addEventListener("click", () => {
+      if (track.scrollLeft <= 4) track.scrollTo({ left: track.scrollWidth, behavior: "smooth" });
+      else track.scrollBy({ left: -stepSize(), behavior: "smooth" });
+    });
+    nextBtn.addEventListener("click", next);
+
+    track.addEventListener("scroll", updateThumb, { passive: true });
+    window.addEventListener("resize", updateThumb);
+    track.addEventListener("pointerenter", stop);
+    track.addEventListener("pointerleave", start);
+    track.addEventListener("focusin", stop);
+    track.addEventListener("focusout", start);
+
+    updateThumb();
+    start();
+  }
+
   // ---- Quote form -> opens WhatsApp with prefilled message ----
   const quoteForm = document.getElementById("quote-form");
   if (quoteForm) {
@@ -88,7 +145,7 @@
         "\nWhat I need: " + data.get("service") +
         "\n\nProject Details:\n" + data.get("message") +
         "\n\nReply to me at: " + data.get("email");
-      window.open("https://wa.me/211922734334?text=" + encodeURIComponent(text), "_blank", "noopener");
+      window.open("https://wa.me/2347070502236?text=" + encodeURIComponent(text), "_blank", "noopener");
     });
   }
 })();
