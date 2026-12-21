@@ -10,6 +10,9 @@ The "Our Work" slider in `index.html` lists live client projects and products fr
 ## Location pages
 `locations/` holds the city pages served at `/locations/lagos`, `/locations/ibadan`, `/locations/juba`, `/locations/nairobi` and `/locations/addis-ababa` (clean URLs are enabled in `vercel.json`). Each page has unique copy, FAQs and JSON-LD (`ProfessionalService`, `BreadcrumbList`, `FAQPage`), and is listed in `sitemap.xml`. They are linked from the Locations section on the homepage.
 
+## Service pages
+`services/` holds the service pages served at `/services/software-development`, `/services/cybersecurity`, `/services/training`, `/services/pos` and `/services/cctv`. Each has unique copy, a delivery process, FAQs and JSON-LD (`Service`, `BreadcrumbList`, `FAQPage`), and is listed in `sitemap.xml`. They are linked from the homepage services grid, the footer and the city pages.
+
 ## Contact
 - Primary contact / WhatsApp: +234 707 050 2236
 - Enquiries / WhatsApp: +211 928 000 601 · +211 922 734 334

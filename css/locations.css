@@ -117,6 +117,23 @@
   font-weight: 600;
 }
 
+.process-note {
+  margin-top: 24px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.service-page-links {
+  margin-top: 26px;
+  justify-content: center;
+}
+
+.footer-link-groups {
+  display: grid;
+  gap: 6px;
+}
+
 /* Location cards on the homepage become links */
 a.loc-card {
   display: block;
