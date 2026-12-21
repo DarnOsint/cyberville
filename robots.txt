@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://cyberville.tech/sitemap.xml
+Sitemap: https://www.cyberville.tech/sitemap.xml
