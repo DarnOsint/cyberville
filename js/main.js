@@ -35,6 +35,8 @@
   }
 
   // ---- Scroll reveal ----
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -44,9 +46,89 @@
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.14, rootMargin: "0px 0px -6% 0px" }
   );
-  document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+  const markReveal = (el, variant, delay) => {
+    if (!el || el.dataset.revealReady) return;
+    el.dataset.revealReady = "1";
+    if (variant) el.classList.add(variant);
+    if (delay) el.style.setProperty("--reveal-delay", delay + "s");
+
+    const rect = el.getBoundingClientRect();
+    const inView = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+    if (inView) {
+      el.classList.add("reveal", "visible");
+      return;
+    }
+    el.classList.add("reveal");
+    revealObserver.observe(el);
+  };
+
+  const staggerGroup = (selector, variant, step, start) => {
+    const items = Array.from(document.querySelectorAll(selector));
+    items.forEach((el, i) => markReveal(el, variant, (start || 0) + i * (step || 0.08)));
+  };
+
+  // Existing .reveal elements keep working.
+  document.querySelectorAll(".reveal").forEach((el) => {
+    el.dataset.revealReady = "1";
+    revealObserver.observe(el);
+  });
+
+  // Hero entrance on load (no layout change).
+  const heroSeq = [
+    [".hero .badge", 0.05],
+    [".hero h1", 0.16],
+    [".hero .lead", 0.3],
+    [".hero-actions", 0.44],
+    [".hero-note", 0.56],
+    [".hero .trusted", 0.72],
+  ];
+  heroSeq.forEach(([sel, delay]) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    el.classList.remove("reveal", "visible");
+    if (!reduceMotion) {
+      el.classList.add("hero-reveal");
+      el.style.setProperty("--hero-delay", delay + "s");
+    }
+  });
+
+  // Dramatic but clean emergence patterns.
+  document.querySelectorAll(".section-head").forEach((el) => markReveal(el, "reveal-fade", 0));
+  staggerGroup(".stats-band .stat", "reveal-scale", 0.09, 0.05);
+  staggerGroup(".services-grid .app-tile", "reveal-scale", 0.07, 0.02);
+  staggerGroup(".spot-grid .spot-card", "reveal-scale", 0.12, 0.04);
+  document.querySelectorAll(".spot-hint").forEach((el) => markReveal(el, "reveal-fade", 0.1));
+  document.querySelectorAll(".slider").forEach((el) => markReveal(el, "reveal-scale", 0.06));
+  staggerGroup(".security-grid .security-card", "reveal-scale", 0.12, 0.04);
+  staggerGroup("#why .services-grid .app-tile", "reveal-scale", 0.08, 0.02);
+  staggerGroup(".locations-grid .location-card", "reveal-scale", 0.08, 0.02);
+  document.querySelectorAll(".quote-band blockquote, .quote-band cite, .quote-mark").forEach((el, i) => markReveal(el, "reveal-fade", i * 0.08));
+  staggerGroup(".faq-list .faq-item", "", 0.05, 0.02);
+  document.querySelectorAll(".cta-banner").forEach((el) => markReveal(el, "reveal-scale", 0));
+  staggerGroup(".contact-list li", "reveal-left", 0.07, 0.05);
+  document.querySelectorAll(".quote-form").forEach((el) => markReveal(el, "reveal-right", 0.1));
+
+  // Subtle hero depth on scroll.
+  const heroMesh = document.querySelector(".hero-mesh");
+  const heroGlow = document.querySelector(".hero-glow");
+  if (!reduceMotion && (heroMesh || heroGlow)) {
+    let ticking = false;
+    const onHeroScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY || 0, 900);
+        if (heroMesh) heroMesh.style.transform = `translate3d(0, ${y * 0.12}px, 0) scale(${1 + y * 0.00008})`;
+        if (heroGlow) heroGlow.style.transform = `translate3d(0, ${y * -0.06}px, 0)`;
+        ticking = false;
+      });
+    };
+    window.addEventListener("scroll", onHeroScroll, { passive: true });
+    onHeroScroll();
+  }
 
   // ---- Animated counters ----
   const counters = document.querySelectorAll(".stat .num");
