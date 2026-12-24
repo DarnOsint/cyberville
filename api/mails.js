@@ -397,6 +397,46 @@ function normalizeConsentStatus(value) {
     .replace(/[^a-z0-9_]/g, '');
 }
 
+const OWN_CLIENT_MODES = new Set(['own', 'whatsapp', 'clients', 'client', 'personal']);
+const DISALLOWED_SOURCE_RE =
+  /public\s+forum|scraped|purchased|bought\s+list|not\s+verified|does\s+not\s+establish|no\s+consent|without\s+consent|not\s+opted/i;
+
+function isOwnClientMode(input) {
+  const mode = String(input?.mode ?? input?.basis ?? '').trim().toLowerCase();
+  return OWN_CLIENT_MODES.has(mode);
+}
+
+function ownClientRecipient(input) {
+  const email = normalizeEmail(input.email);
+  if (!EMAIL_RE.test(email) || email.length > 320) {
+    return { error: 'Enter a valid email address' };
+  }
+  const rawConsent = [
+    input.consent_status,
+    input.consentStatus,
+    input.consent_source,
+    input.consentSource,
+    input.consent_evidence,
+    input.consentEvidence,
+  ]
+    .map((value) => String(value ?? ''))
+    .join(' ');
+  if (DISALLOWED_SOURCE_RE.test(rawConsent)) {
+    return { error: 'Public-forum, scraped, purchased or unverified contacts are not eligible' };
+  }
+  return {
+    value: {
+      email,
+      first_name: cleanText(input.first_name ?? input.firstName, 80),
+      company_name: cleanText(input.company_name ?? input.companyName ?? input.company, 140) || 'your business',
+      consent_status: 'whatsapp_contact',
+      consent_source: 'WhatsApp — client shared email',
+      consent_date: '',
+      consent_evidence: 'WhatsApp chat history with client (owner confirmed)',
+    },
+  };
+}
+
 function isOptedOut(value) {
   const text = String(value ?? '').trim().toLowerCase();
   if (!text) return false;
@@ -684,7 +724,7 @@ function settingsFromInput(input, cfg, requireConfirmation = false) {
   const subject = cleanText(input.subject, 160) || template.subject;
   if (!subject) throw new HttpError(400, 'Enter a valid subject');
   if (requireConfirmation && input.confirmSend !== true) {
-    throw new HttpError(400, 'Confirm that the recipients gave explicit opt-in before sending');
+    throw new HttpError(400, 'Confirm you have a documented basis to email these recipients before sending');
   }
   return {
     from: `${fromName} <${fromEmail}>`,
@@ -1069,7 +1109,11 @@ async function overview(cfg) {
 }
 
 async function addContact(input, cfg) {
-  const { value, error } = validateRecipient(input);
+  const ownMode = isOwnClientMode(input);
+  if (ownMode && input.attestation !== true) {
+    throw new HttpError(400, 'Confirm this client sent you their email on WhatsApp or in chat and you have the conversation');
+  }
+  const { value, error } = ownMode ? ownClientRecipient(input) : validateRecipient(input);
   if (error) throw new HttpError(400, error);
   const { masterSegmentId } = await ensureProvisioned(cfg);
 
@@ -1102,17 +1146,37 @@ async function importContacts(input, cfg) {
   if (csv.length > 2 * 1024 * 1024) throw new HttpError(413, 'CSV is too large');
 
   const rows = parseCsv(csv);
-  if (rows.length < 2) throw new HttpError(400, 'CSV must include a header row and at least one recipient');
+  if (rows.length < 2) throw new HttpError(400, 'CSV must include at least one recipient');
   if (rows.length > 501) throw new HttpError(400, 'Import up to 500 recipients at a time');
-  const rawHeaders = rows[0].map((cell) => cell.trim());
+  const ownMode = isOwnClientMode(input);
+  if (ownMode && input.attestation !== true) {
+    throw new HttpError(400, 'Confirm these are your own clients who sent you their email on WhatsApp or in chat');
+  }
+  let rawHeaders = rows[0].map((cell) => cell.trim());
+  let dataRows = rows.slice(1);
+  let hasHeader = true;
+  if (ownMode) {
+    const normalizedHeaders = rawHeaders.map(normalizeHeader);
+    const hasEmailHeader = normalizedHeaders.some((header) => ['email', 'emailaddress', 'mail'].includes(header));
+    const firstCell = String(rows[0][0] ?? '').trim();
+    if (!hasEmailHeader && (rows[0].length === 1 || EMAIL_RE.test(normalizeEmail(firstCell)))) {
+      rawHeaders = ['email'];
+      dataRows = rows;
+      hasHeader = false;
+    }
+  }
+  if (dataRows.length === 0) throw new HttpError(400, 'CSV must include at least one recipient');
+  if (dataRows.length > 500) throw new HttpError(400, 'Import up to 500 recipients at a time');
   const seen = new Set();
   const valid = [];
   const errors = [];
 
-  for (let index = 1; index < rows.length; index += 1) {
-    const rowNumber = index + 1;
-    const raw = csvRecipientFromRow(rawHeaders, rows[index]);
-    const { value, error } = validateRecipient(raw, `row ${rowNumber}`);
+  for (let index = 0; index < dataRows.length; index += 1) {
+    const rowNumber = hasHeader ? index + 2 : index + 1;
+    const raw = csvRecipientFromRow(rawHeaders, dataRows[index]);
+    const { value, error } = ownMode
+      ? ownClientRecipient(raw)
+      : validateRecipient(raw, `row ${rowNumber}`);
     if (error) {
       errors.push({ row: rowNumber, email: normalizeEmail(raw.email), reason: error });
       continue;
@@ -1126,7 +1190,14 @@ async function importContacts(input, cfg) {
   }
 
   if (valid.length === 0) {
-    return { totalRows: rows.length - 1, accepted: 0, skipped: 0, rejected: errors.length, errors };
+    return {
+      totalRows: dataRows.length,
+      mode: ownMode ? 'whatsapp' : 'consent',
+      accepted: 0,
+      skipped: 0,
+      rejected: errors.length,
+      errors,
+    };
   }
 
   const { masterSegmentId } = await ensureProvisioned(cfg);
@@ -1155,12 +1226,19 @@ async function importContacts(input, cfg) {
   }
 
   if (eligible.length === 0) {
-    return { totalRows: rows.length - 1, accepted: 0, skipped, rejected: errors.length, errors };
+    return {
+      totalRows: dataRows.length,
+      mode: ownMode ? 'whatsapp' : 'consent',
+      accepted: 0,
+      skipped,
+      rejected: errors.length,
+      errors,
+    };
   }
 
   const assignments = await openBatchForAdd(cfg, masterSegmentId, eligible.length);
   let accepted = 0;
-  const results = await mapLimit(eligible, 4, async (item, index) => {
+  const results = await mapLimit(eligible, 6, async (item, index) => {
     try {
       const result = await createOrAttachContact(
         item.value,
@@ -1193,7 +1271,8 @@ async function importContacts(input, cfg) {
   }
   errors.sort((a, b) => a.row - b.row);
   return {
-    totalRows: rows.length - 1,
+    totalRows: dataRows.length,
+    mode: ownMode ? 'whatsapp' : 'consent',
     accepted,
     skipped,
     rejected: errors.length,

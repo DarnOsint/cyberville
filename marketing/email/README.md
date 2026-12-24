@@ -51,7 +51,9 @@ Do not claim that a recipient has been breached, invent security findings or use
 The sending pipeline is implemented at `/mails` (`mails.html`, `js/mails.js`, `api/mails.js`), protected by a server-side PIN and session cookie. It supports two flows:
 
 - **One-to-one:** pick a preset, enter a recipient’s email (name and business optional) and send immediately. Intended for people who asked Temi for the email or for direct replies; no consent form is required, and the contact is recorded with source `Direct request from recipient`.
-- **Group batches:** opted-in recipients are stored in the Resend `Cyberville Security Briefing` segment with consent source/date/evidence, grouped into batches (default 70), and sent or scheduled via Resend Broadcasts with Resend’s hosted unsubscribe page.
+- **Group batches:** recipients are stored in the Resend `Cyberville Security Briefing` segment, grouped into batches (default 70), and sent or scheduled via Resend Broadcasts with Resend’s hosted unsubscribe page. Use either:
+  - **Your own clients** who shared their email with you on WhatsApp or in chat (`email`, optional `first_name` / `company_name`; one attestation tick). The server records source `WhatsApp — client shared email` and evidence `WhatsApp chat history with client (owner confirmed)`; no consent date or consent form is invented. Keep the chat history as your record.
+  - **Newsletter opt-ins** with stored consent source, date and evidence for every contact.
 
 See the main `README.md` for environment variables and local development.
 
@@ -63,9 +65,20 @@ Account check on 2026-12-24: `cyberville.tech` is linked in the `eu-west-1` regi
 
 Resend's Acceptable Use Policy (updated 2026-12-09) prohibits unsolicited messages, cold outreach, purchased lists and scraped contact data. It requires explicit recipient opt-in, a valid company name and address, disclosure of why the recipient is being contacted, and a frictionless unsubscribe honoured within 7 days. Complaint rate must stay below 0.08% and bounce rate below 4%.
 
-Only send through Resend to contacts who explicitly opted in to Cyberville communications. OSM contacts, scraped directories and purchased lists are not eligible. A high daily volume such as 70 messages per day requires a genuine opted-in audience, a warm-up plan, suppression handling and active bounce/complaint monitoring. Do not use Resend for cold prospecting.
+Only send through Resend to contacts who explicitly opted in to Cyberville communications, or to your own existing clients who gave you their email directly and whose WhatsApp/chat history you have. Scraped directories, public-forum lists, purchased lists and cold prospecting are not eligible. A high daily volume such as 70 messages per day requires a genuine audience, a warm-up plan, suppression handling and active bounce/complaint monitoring. Never invent a consent date or evidence reference.
 
-### Consent register format
+### Client list format (own clients via WhatsApp)
+
+For your own clients, the CSV only needs `email`, with optional `first_name` and `company_name` columns; a plain one-email-per-line list also works. Up to 500 rows per import. The person importing ticks that these are their own clients who shared their email on WhatsApp or in chat and that they have those conversations. The desk records:
+
+- `consent_status` — `whatsapp_contact`
+- `consent_source` — `WhatsApp — client shared email`
+- `consent_evidence` — `WhatsApp chat history with client (owner confirmed)`
+- `consent_date` — left blank rather than invented
+
+Rows whose existing source/status marks them as public-forum, scraped, purchased, “Not verified” or without consent are rejected, and unsubscribed contacts stay suppressed.
+
+### Consent register format (newsletter opt-ins)
 
 Use `consent-register.example.csv` as the required schema. Every eligible recipient must have:
 
@@ -81,7 +94,7 @@ The prospect file `cyberville_tech_cybersecurity_prospects_90.csv` is not itself
 
 1. Confirm Temi's sender address, reply handling and business/postal address.
 2. Keep the verified Resend records intact; do not remove or replace existing Cloudflare Email Routing, Google SPF or Resend DNS records.
-3. Import only contacts with documented opt-in and consent records. Remove invalid, suppressed and previously opted-out recipients.
+3. Import only your own clients who shared their email with you (keeping the WhatsApp/chat history) or newsletter contacts with documented opt-in and consent records. Never import the prospect CSVs; remove invalid, suppressed and previously opted-out recipients.
 4. Map the placeholders in the sending pipeline and configure a working recipient-specific unsubscribe/suppression flow.
 5. Send test emails to approved internal addresses and review desktop/mobile rendering, links, personalisation and plain text.
 6. Start with a small approved opt-in batch, monitor bounces/complaints/replies and pause on abnormal results. Never send a campaign without explicit approval.

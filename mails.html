@@ -28,12 +28,12 @@
     <section id="loginView" class="login-layout">
       <div class="login-copy">
         <p class="eyebrow">Cyberville outreach</p>
-        <h1>Send the security briefing.<br>Only to people who asked for it.</h1>
-        <p class="lead">A private workspace for the Cyberville security &amp; growth email. Add opted-in recipients, keep their consent record, review the batch and send when you are ready.</p>
+        <h1>Send the right email.<br>To your clients and opted-in contacts.</h1>
+        <p class="lead">A private workspace for Cyberville emails. Send to one person, import your own client list from WhatsApp, or send the next batch to opted-in subscribers.</p>
         <ul class="check-list">
-          <li>Every recipient must have a verified opt-in source, date and evidence.</li>
-          <li>Batches are capped so outreach stays steady and measurable.</li>
-          <li>Resend handles unsubscribe links and suppresses opt-outs automatically.</li>
+          <li>Add your own clients who shared their email with you on WhatsApp — no consent form needed.</li>
+          <li>Newsletter subscribers keep their opt-in source, date and evidence.</li>
+          <li>Batches are capped and Resend suppresses unsubscribe requests automatically.</li>
         </ul>
       </div>
       <form id="loginForm" class="card login-card" autocomplete="off">
@@ -58,7 +58,7 @@
         <div>
           <p class="eyebrow">Security &amp; growth campaign</p>
           <h1>Outreach desk</h1>
-          <p class="lead">Consent-first sending for the Cyberville security briefing.</p>
+          <p class="lead">Sending for your clients and opted-in Cyberville contacts.</p>
         </div>
         <div class="summary-grid" aria-label="Audience summary">
           <div class="stat">
@@ -89,45 +89,61 @@
 
       <section id="panel-recipients" class="tab-panel" role="tabpanel">
         <div class="notice notice-top">
-          <strong>Sending to one person?</strong> Use the <a href="#" data-goto="send">Send</a> tab — no consent record needed for a one-to-one email someone asked you for. The audience below is for group sends and requires a verified opt-in for every recipient.
+          <strong>Sending to one person?</strong> Use the <a href="#" data-goto="send">Send</a> tab for a quick one-to-one email. The audience below powers group sends — add your own clients who shared their email with you on WhatsApp, or newsletter contacts with a full opt-in record.
         </div>
         <div class="grid-two">
           <article class="card">
             <div class="card-head">
               <div>
                 <h2>Add a recipient</h2>
-                <p>Only add someone who explicitly opted in to Cyberville emails.</p>
+                <p>Add one client or newsletter subscriber to the next batch.</p>
               </div>
             </div>
             <form id="addContactForm" class="form-grid" autocomplete="off">
+              <div class="field field-wide">
+                <label for="addBasis">How should we record this contact?</label>
+                <select id="addBasis">
+                  <option value="client">My client — shared their email via WhatsApp / chat</option>
+                  <option value="opt_in">Newsletter opt-in — full consent record</option>
+                </select>
+                <p class="field-hint" id="addBasisHint">No consent form needed. We record “WhatsApp — client shared email” and “WhatsApp chat history with client (owner confirmed)”.</p>
+              </div>
               <div class="field">
                 <label for="addFirstName">First name <span>optional</span></label>
                 <input id="addFirstName" name="first_name" type="text" maxlength="80" placeholder="Ada">
               </div>
               <div class="field">
-                <label for="addCompany">Company name</label>
-                <input id="addCompany" name="company_name" type="text" maxlength="140" placeholder="Acme Pharmacy" required>
+                <label for="addCompany">Company name <span id="addCompanyHint">optional</span></label>
+                <input id="addCompany" name="company_name" type="text" maxlength="140" placeholder="Acme Pharmacy">
               </div>
               <div class="field field-wide">
                 <label for="addEmail">Email address</label>
                 <input id="addEmail" name="email" type="email" maxlength="320" placeholder="ada@acme.example" required>
               </div>
-              <div class="field">
-                <label for="addSource">Consent source</label>
-                <input id="addSource" name="consent_source" type="text" maxlength="300" placeholder="Security briefing form" required>
+              <div id="addClientBlock" class="field-wide">
+                <label class="check">
+                  <input id="addClientConfirm" type="checkbox">
+                  <span>This is my own client who gave me their email directly on WhatsApp or in chat. I have that conversation and they have not asked me to stop hearing from Cyberville.</span>
+                </label>
               </div>
-              <div class="field">
-                <label for="addDate">Consent date</label>
-                <input id="addDate" name="consent_date" type="date" required>
+              <div id="addConsentFields" class="field-wide form-subgrid" hidden>
+                <div class="field">
+                  <label for="addSource">Consent source</label>
+                  <input id="addSource" name="consent_source" type="text" maxlength="300" placeholder="Security briefing form">
+                </div>
+                <div class="field">
+                  <label for="addDate">Consent date</label>
+                  <input id="addDate" name="consent_date" type="date">
+                </div>
+                <div class="field field-wide">
+                  <label for="addEvidence">Consent evidence</label>
+                  <input id="addEvidence" name="consent_evidence" type="text" maxlength="500" placeholder="Form submission export #1042">
+                </div>
+                <label class="check field-wide">
+                  <input id="addConfirm" type="checkbox">
+                  <span>I confirm this person explicitly opted in and the consent record above is accurate.</span>
+                </label>
               </div>
-              <div class="field field-wide">
-                <label for="addEvidence">Consent evidence</label>
-                <input id="addEvidence" name="consent_evidence" type="text" maxlength="500" placeholder="Form submission export #1042" required>
-              </div>
-              <label class="check field-wide">
-                <input id="addConfirm" type="checkbox" required>
-                <span>I confirm this person explicitly opted in and the consent record above is accurate.</span>
-              </label>
               <div class="form-actions field-wide">
                 <button type="submit" class="btn btn-primary" id="addContactBtn">Add recipient</button>
                 <p id="addContactMsg" class="form-msg" role="status" aria-live="polite"></p>
@@ -138,14 +154,25 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <h2>Import consent CSV</h2>
-                <p>Add up to 500 opted-in recipients at once. Every row needs source, date and evidence.</p>
+                <h2>Import recipients CSV</h2>
+                <p id="importModeHint">For your own clients who shared their email with you on WhatsApp or in chat. Email is the only required column.</p>
               </div>
             </div>
             <div class="import-box">
+              <div class="field">
+                <label for="importMode">List type</label>
+                <select id="importMode">
+                  <option value="whatsapp">My clients — shared email on WhatsApp / chat</option>
+                  <option value="consent">Opted-in subscribers — full consent record</option>
+                </select>
+              </div>
+              <label class="check" id="ownAttestBlock">
+                <input id="ownAttest" type="checkbox">
+                <span>These are my own clients who sent me their email on WhatsApp or in chat. I have those conversations and none of them opted out.</span>
+              </label>
               <label class="file-drop" for="csvFile">
                 <strong id="csvFileName">Choose a CSV file</strong>
-                <span>or drop it here. Columns: email, first_name, company_name, consent_status, consent_source, consent_date, consent_evidence, unsubscribed_at.</span>
+                <span id="csvFileHint">Columns: email, first_name, company_name. A plain list of emails (one per line) also works. Up to 500 rows.</span>
                 <input id="csvFile" type="file" accept=".csv,text/csv,text/plain">
               </label>
               <div class="form-actions">
@@ -155,8 +182,11 @@
               <p id="importMsg" class="form-msg" role="status" aria-live="polite"></p>
               <div id="importErrors" class="import-errors" hidden></div>
             </div>
-            <div class="notice">
-              <strong>Consent gate:</strong> rows marked “Not verified”, public-forum listings, scraped or purchased contacts are rejected. Unsubscribed addresses stay suppressed.
+            <div class="notice" id="ownImportNotice">
+              <strong>Own clients only:</strong> up to 500 addresses at once. Scraped, public-forum, purchased or unverified lists are still rejected. Unsubscribed contacts stay suppressed.
+            </div>
+            <div class="notice" id="consentImportNotice" hidden>
+              <strong>Consent gate:</strong> every row needs source, date and evidence. Rows marked “Not verified”, public-forum listings, scraped or purchased contacts are rejected. Unsubscribed addresses stay suppressed.
             </div>
           </article>
         </div>
@@ -268,7 +298,7 @@
           <summary>
             <span>
               <strong>Send to a group (batch)</strong>
-              <small>For opted-in audiences — up to <span id="batchSizeLabel">70</span> recipients per batch. Consent source, date and evidence are required for every recipient.</small>
+              <small>For your audience — up to <span id="batchSizeLabel">70</span> recipients per batch. Works for your own clients (WhatsApp) and newsletter opt-ins.</small>
             </span>
             <span class="drawer-chevron" aria-hidden="true">+</span>
           </summary>
@@ -276,7 +306,7 @@
             <div class="card-head">
               <div>
                 <h2>Send next batch</h2>
-                <p>Choose an email and send it to the next group of opted-in recipients.</p>
+                <p>Choose an email and send it to the next group in your audience.</p>
               </div>
             </div>
             <div class="field">
@@ -294,7 +324,7 @@
             </div>
             <label class="check">
               <input id="sendConfirm" type="checkbox">
-              <span>I confirm these recipients gave explicit opt-in, the consent records are accurate, and I want to send this batch.</span>
+              <span>I confirm I have a documented basis to email these recipients — either newsletter opt-in or my own clients who shared their email with me — and I want to send this batch.</span>
             </label>
             <div class="form-actions">
               <button type="button" class="btn btn-primary" id="sendBatchBtn" disabled>Send next batch</button>

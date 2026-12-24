@@ -195,11 +195,59 @@
     }, 30);
   }
 
+  function renderAddBasis() {
+    const ownClient = byId('addBasis').value !== 'opt_in';
+    byId('addClientBlock').hidden = !ownClient;
+    byId('addConsentFields').hidden = ownClient;
+    byId('addClientConfirm').disabled = !ownClient;
+    byId('addConfirm').disabled = ownClient;
+    whereIfHiddenClear(ownClient);
+    for (const id of ['addSource', 'addDate', 'addEvidence']) {
+      byId(id).disabled = ownClient;
+      byId(id).required = !ownClient;
+    }
+    byId('addConfirm').required = !ownClient;
+    byId('addCompany').required = !ownClient;
+    byId('addCompanyHint').textContent = ownClient ? 'optional' : 'required';
+    byId('addBasisHint').textContent = ownClient
+      ? 'No consent form needed. We record “WhatsApp — client shared email” and “WhatsApp chat history with client (owner confirmed)”.'
+      : 'Record where this person opted in. Source, date and evidence are required.';
+  }
+
+  function whereIfHiddenClear(ownClient) {
+    if (ownClient) {
+      byId('addConfirm').checked = false;
+      for (const id of ['addSource', 'addDate', 'addEvidence']) byId(id).value = '';
+    } else {
+      byId('addClientConfirm').checked = false;
+    }
+    if (!byId('addDate').value) byId('addDate').value = today();
+  }
+
+  function renderImportMode() {
+    const ownClient = byId('importMode').value !== 'consent';
+    byId('ownAttestBlock').hidden = !ownClient;
+    byId('ownAttest').disabled = !ownClient;
+    byId('ownImportNotice').hidden = !ownClient;
+    byId('consentImportNotice').hidden = ownClient;
+    if (!ownClient) byId('ownAttest').checked = false;
+    byId('importModeHint').textContent = ownClient
+      ? 'For your own clients who shared their email with you on WhatsApp or in chat. Email is the only required column.'
+      : 'For newsletter or briefing subscribers with a stored opt-in record. Source, date and evidence are required for every row.';
+    byId('csvFileHint').textContent = ownClient
+      ? 'Columns: email, first_name, company_name. A plain list of emails (one per line) also works. Up to 500 rows.'
+      : 'Columns: email, first_name, company_name, consent_status, consent_source, consent_date, consent_evidence, unsubscribed_at. Up to 500 rows.';
+    byId('importBtn').textContent = ownClient ? 'Import my clients' : 'Import CSV';
+    byId('templateBtn').textContent = ownClient ? 'Download client template' : 'Download consent template';
+  }
+
   function showApp() {
     byId('loginView').hidden = true;
     byId('appView').hidden = false;
     byId('logoutBtn').hidden = false;
     byId('addDate').value = today();
+    renderAddBasis();
+    renderImportMode();
     renderTemplateOptions();
     renderSettingsForm();
     refreshAll();
@@ -252,12 +300,12 @@
     if (next) {
       byId('nextBatchName').textContent = shortBatch(next.name);
       const noun = next.active === 1 ? 'recipient' : 'recipients';
-      byId('nextBatchMeta').textContent = `${next.active} opted-in ${noun} ready to send${next.status === 'draft' ? ' · previous attempt needs retry' : ''}`;
+      byId('nextBatchMeta').textContent = `${next.active} ${noun} ready to send${next.status === 'draft' ? ' · previous attempt needs retry' : ''}`;
     } else {
       byId('nextBatchName').textContent = 'Nothing queued';
       byId('nextBatchMeta').textContent = totals.pendingRecipients
         ? 'Pending recipients are unsubscribed and will be skipped.'
-        : 'Add opted-in recipients to prepare the next batch.';
+        : 'Add recipients to prepare the next batch.';
     }
     updateSendButton();
     renderHistory();
@@ -293,7 +341,7 @@
     const unsubscribed = contacts.length - subscribed;
     byId('contactsCount').textContent = contacts.length
       ? `${contacts.length} total · ${subscribed} subscribed · ${unsubscribed} unsubscribed`
-      : 'No recipients yet. Add verified opt-ins above.';
+      : 'No recipients yet. Add a client or import a list above.';
 
     const query = byId('contactSearch').value.trim().toLowerCase();
     const filtered = contacts.filter((contact) => {
@@ -313,7 +361,7 @@
 
     if (filtered.length === 0) {
       const row = make('tr');
-      const cell = make('td', 'empty-cell', contacts.length ? 'No recipients match your search.' : 'No recipients yet. Add one above or import a consent CSV.');
+      const cell = make('td', 'empty-cell', contacts.length ? 'No recipients match your search.' : 'No recipients yet. Add one above or import your client list.');
       cell.colSpan = 5;
       row.appendChild(cell);
       tbody.appendChild(row);
@@ -335,8 +383,12 @@
 
       const consentCell = make('td');
       const record = make('div', 'consent-record');
+      const clientContact = contact.consent_status === 'whatsapp_contact';
       record.appendChild(make('strong', '', contact.consent_source || 'No consent source'));
-      const detail = make('span', '', `${contact.consent_date || 'No date'} · ${contact.consent_evidence || 'No evidence'}`);
+      const detailText = clientContact
+        ? contact.consent_evidence || 'WhatsApp chat history with client'
+        : `${contact.consent_date || 'No date'} · ${contact.consent_evidence || 'No evidence'}`;
+      const detail = make('span', '', detailText);
       detail.title = detail.textContent;
       record.appendChild(detail);
       consentCell.appendChild(record);
@@ -522,32 +574,46 @@
     });
   });
 
+  byId('addBasis').addEventListener('change', renderAddBasis);
+
   byId('addContactForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = byId('addContactBtn');
-    if (!byId('addConfirm').checked) {
+    const ownClient = byId('addBasis').value !== 'opt_in';
+    if (ownClient && !byId('addClientConfirm').checked) {
+      setMsg('addContactMsg', 'Confirm this client shared their email with you on WhatsApp or in chat.', 'error');
+      return;
+    }
+    if (!ownClient && !byId('addConfirm').checked) {
       setMsg('addContactMsg', 'Confirm the recipient explicitly opted in.', 'error');
       return;
     }
     button.disabled = true;
     button.textContent = 'Adding…';
     try {
-      const result = await api('add-contact', {
-        method: 'POST',
-        body: {
-          first_name: byId('addFirstName').value,
-          company_name: byId('addCompany').value,
-          email: byId('addEmail').value,
-          consent_status: 'opt_in',
-          consent_source: byId('addSource').value,
-          consent_date: byId('addDate').value,
-          consent_evidence: byId('addEvidence').value,
-        },
-      });
+      const payload = ownClient
+        ? {
+            mode: 'whatsapp',
+            attestation: true,
+            first_name: byId('addFirstName').value,
+            company_name: byId('addCompany').value,
+            email: byId('addEmail').value,
+          }
+        : {
+            first_name: byId('addFirstName').value,
+            company_name: byId('addCompany').value,
+            email: byId('addEmail').value,
+            consent_status: 'opt_in',
+            consent_source: byId('addSource').value,
+            consent_date: byId('addDate').value,
+            consent_evidence: byId('addEvidence').value,
+          };
+      const result = await api('add-contact', { method: 'POST', body: payload });
       setMsg('addContactMsg', `Added ${result.contact} to ${shortBatch(result.batch.name)}.`, 'ok');
       toast(`${result.contact} added to the audience.`);
       byId('addContactForm').reset();
       byId('addDate').value = today();
+      renderAddBasis();
       await Promise.all([loadContacts(), loadOverview()]);
     } catch (err) {
       setMsg('addContactMsg', err.message, 'error');
@@ -581,20 +647,38 @@
     });
   }
 
+  byId('importMode').addEventListener('change', () => {
+    renderImportMode();
+    setMsg('importMsg', '');
+    renderImportErrors([]);
+  });
+
   byId('importBtn').addEventListener('click', async () => {
     const file = byId('csvFile').files[0];
     if (!file) {
       setMsg('importMsg', 'Choose a CSV file first.', 'error');
       return;
     }
+    const ownClient = byId('importMode').value !== 'consent';
+    if (ownClient && !byId('ownAttest').checked) {
+      setMsg('importMsg', 'Tick the box confirming these are your own clients who shared their email with you.', 'error');
+      return;
+    }
     const button = byId('importBtn');
+    const label = button.textContent;
     button.disabled = true;
     button.textContent = 'Importing…';
-    setMsg('importMsg', 'Checking consent records and adding recipients…');
+    setMsg(
+      'importMsg',
+      ownClient ? 'Adding your clients to the next batch…' : 'Checking consent records and adding recipients…',
+    );
     renderImportErrors([]);
     try {
       const text = await file.text();
-      const result = await api('import-contacts', { method: 'POST', body: { csv: text } });
+      const result = await api('import-contacts', {
+        method: 'POST',
+        body: ownClient ? { csv: text, mode: 'whatsapp', attestation: true } : { csv: text, mode: 'consent' },
+      });
       const summary = `Processed ${result.totalRows} row${result.totalRows === 1 ? '' : 's'}: ${result.accepted} added, ${result.skipped} skipped, ${result.rejected} rejected.`;
       setMsg('importMsg', summary, result.accepted > 0 ? 'ok' : 'error');
       renderImportErrors(result.errors || []);
@@ -604,17 +688,20 @@
       setMsg('importMsg', err.message, 'error');
     } finally {
       button.disabled = false;
-      button.textContent = 'Import CSV';
+      button.textContent = label;
     }
   });
 
   byId('templateBtn').addEventListener('click', () => {
-    const headers = ['email', 'first_name', 'company_name', 'consent_status', 'consent_source', 'consent_date', 'consent_evidence', 'unsubscribed_at'];
+    const ownClient = byId('importMode').value !== 'consent';
+    const headers = ownClient
+      ? ['email', 'first_name', 'company_name']
+      : ['email', 'first_name', 'company_name', 'consent_status', 'consent_source', 'consent_date', 'consent_evidence', 'unsubscribed_at'];
     const blob = new Blob([`${headers.join(',')}\n`], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'cyberville-consent-register-template.csv';
+    link.download = ownClient ? 'cyberville-client-list-template.csv' : 'cyberville-consent-register-template.csv';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -644,7 +731,7 @@
     }
     const noun = next.active === 1 ? 'recipient' : 'recipients';
     const when = scheduledAt ? `scheduled for ${formatDate(scheduledAt)}` : 'sent now';
-    if (!window.confirm(`Send ${shortBatch(next.name)} to ${next.active} opted-in ${noun} (${when})?`)) return;
+    if (!window.confirm(`Send ${shortBatch(next.name)} to ${next.active} ${noun} (${when})?`)) return;
 
     sendInFlight = true;
     updateSendButton();

@@ -56,7 +56,10 @@ Rankings take a few weeks after indexing. Search Console shows exactly which que
 - **Authentication:** `MAILS_PIN` (server-side only) plus an HMAC-signed HTTP-only session cookie using `MAILS_SESSION_SECRET`. The PIN never appears in browser code. Login attempts are rate-limited.
 - **Email presets:** four ready-to-send templates: Cybersecurity & staff training (`security`), CCTV installation & surveillance (`cctv`), Websites, apps & business systems (`software`), and Branding & visual identity (`branding`). Pick one in the Send tab; subjects are set per preset.
 - **One-to-one send:** the Send tab’s “Send to one person” form needs only an email address (first name and business name are optional) and sends immediately via Resend. It is for people who asked for the email or who you are replying to directly; the server records consent source `Direct request from recipient` and does not ask for consent fields.
-- **Recipients (group sends):** stored as Resend contacts in the `Cyberville Security Briefing` segment, with consent source, date and evidence saved as contact properties. Single add and CSV import (up to 500 rows) reject missing consent, public-forum/scraped/purchased sources and suppressed addresses. Duplicates are skipped.
+- **Recipients (group sends):** stored as Resend contacts in the `Cyberville Security Briefing` segment (up to 500 per CSV import). Two add/import modes:
+  - **My clients (WhatsApp / chat):** for your own clients who gave you their email directly on WhatsApp or in chat. Only `email` is required (first name and business optional; a plain one-email-per-line list works), plus one attestation checkbox. No consent form fields are needed, and no date is invented — the contact is recorded with status `whatsapp_contact`, source `WhatsApp — client shared email` and evidence `WhatsApp chat history with client (owner confirmed)`. Keep those conversations.
+  - **Newsletter opt-in:** requires `consent_status`, `consent_source`, `consent_date` and `consent_evidence` for every row.
+  - Both modes reject scraped, public-forum, purchased or explicitly unverified contacts and keep unsubscribed addresses suppressed. Duplicates are skipped.
 - **Batches:** recipients are grouped into batches of `MAILS_BATCH_SIZE` (default 70). The collapsible group-send panel sends the next batch now or schedules it with a chosen preset. Each batch is a Resend segment; sending uses Resend Broadcasts so merge tags and the hosted unsubscribe link are handled by Resend.
 - **Unsubscribe:** one-to-one emails include a signed one-click unsubscribe link and `List-Unsubscribe` headers; group broadcasts use Resend’s broadcast unsubscribe link. Both suppress the contact, and the desk also has a manual “Unsubscribe” action.
 - **Template sync:** emails live in `marketing/email/` (`security-growth`, `cctv`, `software`, `branding` as `.html` and `.txt`). After editing them run `node scripts/sync-mail-templates.mjs` to update `api/_lib/templates.js`.
@@ -76,10 +79,9 @@ Copy `.env.example` to `.env.local` for local development and set the same value
 | `MAILS_ALLOWED_DOMAIN` | Verified sending domain (`cyberville.tech`) |
 | `MAILS_BATCH_SIZE` | Recipients per batch (default 70, max 200) |
 
-Do not commit `.env.local`. The mail desk is local-only via `vercel dev` (source `.env.local` in the shell first if your CLI version does not load it):
+Do not commit `.env.local`. The mail desk runs locally via `vercel dev` (Vercel CLI loads `.env.local` automatically; if you source it in a shell, quote values containing spaces):
 
 ```bash
-set -a; source .env.local; set +a
 vercel dev --listen 3000
 ```
 
