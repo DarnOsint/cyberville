@@ -132,6 +132,134 @@
     start();
   }
 
+  // ---- Spotlight project sliders ----
+  document.querySelectorAll("[data-spot]").forEach((card, cardIndex) => {
+    const track = card.querySelector("[data-spot-track]");
+    if (!track) return;
+    const slides = Array.from(track.children);
+    const tabs = Array.from(card.querySelectorAll("[data-spot-goto]"));
+    const currentEl = card.querySelector("[data-spot-current]");
+    const view = card.querySelector(".spot-view");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index = 0;
+    let timer = null;
+    let kickoff = null;
+    let inView = false;
+    let hovered = false;
+    let focused = false;
+    let eager = false;
+
+    const render = (next) => {
+      index = (next + slides.length) % slides.length;
+      track.style.transform = "translateX(-" + index * 100 + "%)";
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", active ? "false" : "true");
+      });
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
+        tab.tabIndex = active ? 0 : -1;
+      });
+      if (currentEl) currentEl.textContent = String(index + 1);
+    };
+
+    const stop = () => {
+      clearTimeout(kickoff);
+      clearInterval(timer);
+      kickoff = null;
+      timer = null;
+    };
+
+    const start = () => {
+      if (reduceMotion || timer || kickoff || !inView || hovered || focused || document.hidden) return;
+      kickoff = setTimeout(() => {
+        kickoff = null;
+        if (!inView || hovered || focused || document.hidden) return;
+        render(index + 1);
+        timer = setInterval(() => render(index + 1), 6000);
+      }, 4200 + cardIndex * 1400);
+    };
+
+    const manual = (next) => {
+      render(next);
+      stop();
+      start();
+    };
+
+    tabs.forEach((tab, i) => tab.addEventListener("click", () => manual(i)));
+    card.querySelector("[data-spot-prev]").addEventListener("click", () => manual(index - 1));
+    card.querySelector("[data-spot-next]").addEventListener("click", () => manual(index + 1));
+
+    const tablist = card.querySelector(".spot-tabs");
+    tablist.addEventListener("keydown", (event) => {
+      let next = null;
+      if (event.key === "ArrowRight") next = index + 1;
+      else if (event.key === "ArrowLeft") next = index - 1;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = slides.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      next = (next + slides.length) % slides.length;
+      manual(next);
+      tabs[next].focus();
+    });
+
+    card.addEventListener("pointerenter", () => { hovered = true; stop(); });
+    card.addEventListener("pointerleave", () => { hovered = false; start(); });
+    card.addEventListener("focusin", () => { focused = true; stop(); });
+    card.addEventListener("focusout", (event) => {
+      if (!card.contains(event.relatedTarget)) {
+        focused = false;
+        start();
+      }
+    });
+
+    if (view) {
+      let startX = 0;
+      let startY = 0;
+      view.addEventListener("touchstart", (event) => {
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+      }, { passive: true });
+      view.addEventListener("touchend", (event) => {
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) manual(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          inView = entry.isIntersecting;
+          if (inView) {
+            if (!eager) {
+              eager = true;
+              track.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+            }
+            start();
+          } else {
+            stop();
+          }
+        });
+      }, { threshold: 0.35 });
+      observer.observe(card);
+    } else {
+      inView = true;
+      start();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    render(0);
+  });
+
   // ---- Quote form -> opens WhatsApp with prefilled message ----
   const quoteForm = document.getElementById("quote-form");
   if (quoteForm) {

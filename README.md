@@ -4,8 +4,11 @@ Official landing page for **Cyberville**, a software development, cybersecurity 
 
 **Live site:** [cyberville.tech](https://cyberville.tech)
 
+## Spotlight projects
+The dark "Standout projects we have shipped" section (`#projects`) showcases Ilé Mẹ̀kúnnù, SukJuba, Beeshop's Place and The Sea Pride. Each `<article class="spot-card">` holds a four-page sliding screenshot carousel (tabs, arrows, swipe and auto-advance are handled in `js/main.js`, styles in `css/style.css`). Screenshots are 960×600 WebP files in `assets/projects/`. Replace a screenshot by keeping the same filename, or edit the markup to swap projects and labels.
+
 ## Projects slider
-The "Our Work" slider in `index.html` lists live client projects and products from the team's repositories. To add or remove a project, edit the `<article class="proj-card">` entries in that section.
+The "More of Our Work" slider below (`#more-projects`) lists additional live client projects and products from the team's repositories. To add or remove a project, edit the `<article class="proj-card">` entries in that section.
 
 ## Location pages
 `locations/` holds the city pages served at `/locations/lagos`, `/locations/ibadan`, `/locations/juba`, `/locations/nairobi` and `/locations/addis-ababa` (clean URLs are enabled in `vercel.json`). Each page has unique copy, FAQs and JSON-LD (`ProfessionalService`, `BreadcrumbList`, `FAQPage`), and is listed in `sitemap.xml`. They are linked from the Locations section on the homepage.
