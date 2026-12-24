@@ -1,0 +1,50 @@
+Subject: A practical security review for {{company_name}}
+Preheader: Practical cybersecurity, staff training and secure digital products for {{company_name}} from Cyberville.
+
+Hello {{first_name}},
+
+Picture an ordinary Monday at {{company_name}}. Your team is serving customers, checking payments and preparing for the week. A routine-looking invoice arrives. A busy staff member opens it—and suddenly a normal workday becomes an incident.
+
+Many security incidents begin this quietly: not with a movie-style hacker, but with a believable message, an unpatched system or access that was never reviewed.
+
+I’m not writing to suggest that {{company_name}} has been breached. I’m reaching out because prevention is most useful before there is an emergency.
+
+COVER THE SYSTEMS AND THE PEOPLE
+
+Cyberville brings technical testing and practical staff training together, on-site or remotely across Nigeria, Kenya, Ethiopia and South Sudan.
+
+Find and fix weaknesses
+Penetration testing for web, mobile, APIs and networks; security audits; code reviews; hardening; and incident response—with findings explained in plain language.
+
+Make your team ready
+Hands-on sessions on phishing, passwords and safe data handling for staff; secure coding for developers; and role-based training for operations, finance and IT teams.
+
+SECURITY SHOULD HELP YOU GROW—NOT HOLD YOU BACK
+
+Because Cyberville also designs and builds digital products, we can do more than point out weaknesses. We can help fix them at the code level, improve an existing platform or build your next product securely from day one.
+
+We build websites and e-commerce, mobile and web apps, and POS, accounting and ERP systems.
+
+Cyberville has delivered 30+ projects across 9+ industries, including multi-location pharmacy software, retail and wholesale POS, e-commerce and custom business platforms.
+
+WANT A CLEARER PICTURE OF YOUR EXPOSURE?
+
+Send me a WhatsApp message with the systems your business relies on or the training your team needs. We can arrange a no-obligation conversation and a free quote.
+
+Chat with Temi on WhatsApp:
+https://wa.me/2347070502236?text=Hi%20Temi%2C%20I%20read%20your%20email%20about%20Cyberville%27s%20cybersecurity%20and%20digital%20services.%20I%27d%20like%20to%20discuss%20a%20security%20review%20for%20my%20business.
+
+Free quote within 24 hours. No obligation.
+
+Best regards,
+Temi
+Cyberville Tech
+{{temi_email}}
++234 707 050 2236
+https://www.cyberville.tech/
+
+Cyberville Tech — Lagos, Juba, Nairobi and Addis Ababa
+{{postal_address}}
+
+You received this business introduction from Cyberville. To stop receiving further emails, unsubscribe here:
+{{unsubscribe_url}}

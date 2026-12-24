@@ -1,0 +1,50 @@
+Subject: CCTV installation for {{company_name}}
+Preheader: Site survey, professional camera installation and remote viewing for {{company_name}} from Cyberville.
+
+Hello {{first_name}},
+
+You can't be at {{company_name}} every hour of the day. A good camera system helps you see what is happening, spot problems early and act with confidence.
+
+Cameras only help when they are planned properly: the right angles, reliable recording and footage you can actually reach when you need it.
+
+I'm not writing because anything has happened at {{company_name}}. I'm reaching out because a properly designed system is much easier to get right before an incident, not after one.
+
+PLANNED PROPERLY, FROM THE FIRST SURVEY.
+
+We start with your premises, not a box of cameras — then install cleanly and hand over a system your team can use.
+
+No blind spots
+We walk the site, find blind spots and plan camera placement. Indoor and outdoor cameras are mounted with neat, documented cabling.
+
+See it from anywhere
+NVR/DVR setup, storage sizing and backup configuration. Watch live or recorded footage on your phone or computer.
+
+SUPPORT AFTER THE INSTALLATION.
+
+We keep your system healthy with cleaning, firmware updates, repairs and upgrades. Because Cyberville also works in cybersecurity, we help you secure the network your cameras run on.
+
+Site survey & design  /  Camera installation  /  Remote viewing  /  Maintenance
+
+Clean, documented installations. For homes, offices, shops and sites — with remote viewing, maintenance and support after handover.
+
+WANT A CLEARER VIEW OF YOUR PREMISES?
+
+Send me a WhatsApp message with the size of your premises and what you want to monitor. We'll arrange a site visit and a free quote.
+
+Chat with Temi on WhatsApp:
+https://wa.me/2347070502236?text=Hi%20Temi%2C%20I%20read%20your%20email%20about%20Cyberville's%20CCTV%20installation.%20I'd%20like%20to%20discuss%20cameras%20for%20my%20premises.
+
+Free quote within 24 hours. No obligation.
+
+Best regards,
+Temi
+Cyberville Tech
+{{temi_email}}
++234 707 050 2236
+https://www.cyberville.tech/
+
+Cyberville Tech — Lagos, Juba, Nairobi and Addis Ababa
+{{postal_address}}
+
+You received this business introduction from Cyberville. To stop receiving further emails, unsubscribe here:
+{{unsubscribe_url}}

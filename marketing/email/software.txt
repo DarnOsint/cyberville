@@ -1,0 +1,50 @@
+Subject: A website or app built around {{company_name}}
+Preheader: Websites, e-commerce, mobile and web apps, POS, accounting and ERP for {{company_name}} from Cyberville.
+
+Hello {{first_name}},
+
+Most businesses don't need more software. They need the right system: a website that earns trust, an app that simplifies work, or software that keeps sales, stock and accounts in one place.
+
+Off-the-shelf tools make you bend your processes around them. A system built for {{company_name}} fits the way your team already works — and can grow with it.
+
+I'm not writing to say {{company_name}} needs a complete overhaul. Sometimes one practical improvement — a faster website, a mobile app or a proper stock system — unlocks the next stage of growth.
+
+ONE TEAM, FROM DESIGN TO DEPLOYMENT.
+
+Web, mobile and internal systems built on modern, maintainable stacks — with training and support after launch.
+
+Built for customers and staff
+Fast websites and e-commerce, custom web applications, Android and iOS apps, plus secure APIs and integrations for payments and messaging.
+
+Run more from one screen
+POS, accounting and ERP systems covering sales, stock, finance and staff — offline-first where connections are unreliable, syncing when back online.
+
+BUILT TO BE USED — AND SUPPORTED AFTERWARDS.
+
+We don't hand over a black box. We plan around your processes, train your team and support what we build. Because Cyberville also works in cybersecurity, protection is part of the build from day one.
+
+Websites & e-commerce  /  Mobile & web apps  /  POS, accounting & ERP  /  APIs & integrations
+
+A team with delivery experience. Cyberville has delivered 30+ projects across 9+ industries, including multi-location pharmacy software, retail and wholesale POS, e-commerce and custom business platforms.
+
+HAVE A WEBSITE OR SYSTEM IN MIND?
+
+Tell me what you are trying to improve or launch. We'll reply with a free quote within 24 hours, usually sooner. Most business websites are ready within 1 to 3 weeks.
+
+Chat with Temi on WhatsApp:
+https://wa.me/2347070502236?text=Hi%20Temi%2C%20I%20read%20your%20email%20about%20Cyberville's%20software%20development.%20I'd%20like%20to%20discuss%20a%20website%20or%20application%20for%20my%20business.
+
+Free quote within 24 hours. No obligation.
+
+Best regards,
+Temi
+Cyberville Tech
+{{temi_email}}
++234 707 050 2236
+https://www.cyberville.tech/
+
+Cyberville Tech — Lagos, Juba, Nairobi and Addis Ababa
+{{postal_address}}
+
+You received this business introduction from Cyberville. To stop receiving further emails, unsubscribe here:
+{{unsubscribe_url}}

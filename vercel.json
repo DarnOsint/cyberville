@@ -1,4 +1,17 @@
 {
   "framework": null,
-  "cleanUrls": true
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/mails",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    }
+  ],
+  "functions": {
+    "api/mails.js": {
+      "maxDuration": 60
+    }
+  }
 }

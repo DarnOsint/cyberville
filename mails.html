@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Mail Desk · Cyberville</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/mails.css">
+  <script src="/js/mails.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Cyberville home">
+      <img src="/assets/logo-mark.png" alt="" width="38" height="38">
+      <span>Cyberville <small>Mail Desk</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span class="pill pill-private">PIN protected</span>
+      <button type="button" id="logoutBtn" class="btn btn-ghost" hidden>Lock desk</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="loginView" class="login-layout">
+      <div class="login-copy">
+        <p class="eyebrow">Cyberville outreach</p>
+        <h1>Send the security briefing.<br>Only to people who asked for it.</h1>
+        <p class="lead">A private workspace for the Cyberville security &amp; growth email. Add opted-in recipients, keep their consent record, review the batch and send when you are ready.</p>
+        <ul class="check-list">
+          <li>Every recipient must have a verified opt-in source, date and evidence.</li>
+          <li>Batches are capped so outreach stays steady and measurable.</li>
+          <li>Resend handles unsubscribe links and suppresses opt-outs automatically.</li>
+        </ul>
+      </div>
+      <form id="loginForm" class="card login-card" autocomplete="off">
+        <div class="login-card-head">
+          <span class="lock-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          </span>
+          <div>
+            <h2>Unlock the mail desk</h2>
+            <p>Enter your private PIN to continue.</p>
+          </div>
+        </div>
+        <label for="pin">PIN</label>
+        <input id="pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="16" placeholder="••••" required>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">Unlock</button>
+        <p id="loginError" class="form-error" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="appView" hidden>
+      <div class="desk-head">
+        <div>
+          <p class="eyebrow">Security &amp; growth campaign</p>
+          <h1>Outreach desk</h1>
+          <p class="lead">Consent-first sending for the Cyberville security briefing.</p>
+        </div>
+        <div class="summary-grid" aria-label="Audience summary">
+          <div class="stat">
+            <span class="stat-label">Audience</span>
+            <strong id="statTotal">–</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Subscribed</span>
+            <strong id="statSubscribed">–</strong>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Unsubscribed</span>
+            <strong id="statUnsubscribed">–</strong>
+          </div>
+          <div class="stat stat-accent">
+            <span class="stat-label">Pending send</span>
+            <strong id="statPending">–</strong>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Mail desk sections">
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-tab="recipients">Recipients</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="send">Send</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="history">History</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+      </nav>
+
+      <section id="panel-recipients" class="tab-panel" role="tabpanel">
+        <div class="notice notice-top">
+          <strong>Sending to one person?</strong> Use the <a href="#" data-goto="send">Send</a> tab — no consent record needed for a one-to-one email someone asked you for. The audience below is for group sends and requires a verified opt-in for every recipient.
+        </div>
+        <div class="grid-two">
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Add a recipient</h2>
+                <p>Only add someone who explicitly opted in to Cyberville emails.</p>
+              </div>
+            </div>
+            <form id="addContactForm" class="form-grid" autocomplete="off">
+              <div class="field">
+                <label for="addFirstName">First name <span>optional</span></label>
+                <input id="addFirstName" name="first_name" type="text" maxlength="80" placeholder="Ada">
+              </div>
+              <div class="field">
+                <label for="addCompany">Company name</label>
+                <input id="addCompany" name="company_name" type="text" maxlength="140" placeholder="Acme Pharmacy" required>
+              </div>
+              <div class="field field-wide">
+                <label for="addEmail">Email address</label>
+                <input id="addEmail" name="email" type="email" maxlength="320" placeholder="ada@acme.example" required>
+              </div>
+              <div class="field">
+                <label for="addSource">Consent source</label>
+                <input id="addSource" name="consent_source" type="text" maxlength="300" placeholder="Security briefing form" required>
+              </div>
+              <div class="field">
+                <label for="addDate">Consent date</label>
+                <input id="addDate" name="consent_date" type="date" required>
+              </div>
+              <div class="field field-wide">
+                <label for="addEvidence">Consent evidence</label>
+                <input id="addEvidence" name="consent_evidence" type="text" maxlength="500" placeholder="Form submission export #1042" required>
+              </div>
+              <label class="check field-wide">
+                <input id="addConfirm" type="checkbox" required>
+                <span>I confirm this person explicitly opted in and the consent record above is accurate.</span>
+              </label>
+              <div class="form-actions field-wide">
+                <button type="submit" class="btn btn-primary" id="addContactBtn">Add recipient</button>
+                <p id="addContactMsg" class="form-msg" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Import consent CSV</h2>
+                <p>Add up to 500 opted-in recipients at once. Every row needs source, date and evidence.</p>
+              </div>
+            </div>
+            <div class="import-box">
+              <label class="file-drop" for="csvFile">
+                <strong id="csvFileName">Choose a CSV file</strong>
+                <span>or drop it here. Columns: email, first_name, company_name, consent_status, consent_source, consent_date, consent_evidence, unsubscribed_at.</span>
+                <input id="csvFile" type="file" accept=".csv,text/csv,text/plain">
+              </label>
+              <div class="form-actions">
+                <button type="button" class="btn btn-primary" id="importBtn">Import CSV</button>
+                <button type="button" class="btn btn-ghost" id="templateBtn">Download template</button>
+              </div>
+              <p id="importMsg" class="form-msg" role="status" aria-live="polite"></p>
+              <div id="importErrors" class="import-errors" hidden></div>
+            </div>
+            <div class="notice">
+              <strong>Consent gate:</strong> rows marked “Not verified”, public-forum listings, scraped or purchased contacts are rejected. Unsubscribed addresses stay suppressed.
+            </div>
+          </article>
+        </div>
+
+        <article class="card table-card">
+          <div class="card-head card-head-row">
+            <div>
+              <h2>Audience</h2>
+              <p id="contactsCount">Loading recipients…</p>
+            </div>
+            <div class="table-tools">
+              <label class="search-box">
+                <span class="sr-only">Search audience</span>
+                <input id="contactSearch" type="search" placeholder="Search name, email, company…">
+              </label>
+              <button type="button" class="btn btn-ghost btn-small" id="refreshContactsBtn">Refresh</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recipient</th>
+                  <th>Company</th>
+                  <th>Consent record</th>
+                  <th>Status</th>
+                  <th><span class="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody id="contactsBody">
+                <tr><td colspan="5" class="empty-cell">Loading recipients…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="panel-send" class="tab-panel" role="tabpanel" hidden>
+        <div class="grid-two">
+          <article class="card quick-card">
+            <div class="card-head">
+              <div>
+                <h2>Send to one person</h2>
+                <p>Pick an email, add their details and send. No audience setup or consent form needed for a one-to-one email someone asked you for.</p>
+              </div>
+              <span class="pill pill-private">One-to-one</span>
+            </div>
+            <form id="quickSendForm" class="form-grid" autocomplete="off">
+              <div class="field field-wide">
+                <label for="quickTemplate">Email to send</label>
+                <select id="quickTemplate"></select>
+                <p class="field-hint" id="quickTemplateHint"></p>
+              </div>
+              <div class="field field-wide">
+                <label for="quickEmail">Their email address</label>
+                <input id="quickEmail" type="email" maxlength="320" placeholder="name@company.com" required>
+              </div>
+              <div class="field">
+                <label for="quickFirstName">First name <span>optional</span></label>
+                <input id="quickFirstName" type="text" maxlength="80" placeholder="Ada">
+              </div>
+              <div class="field">
+                <label for="quickCompany">Business name <span>optional</span></label>
+                <input id="quickCompany" type="text" maxlength="140" placeholder="Acme Pharmacy">
+              </div>
+              <div class="form-actions field-wide">
+                <button type="submit" class="btn btn-primary" id="quickSendBtn">Send email</button>
+                <p id="quickSendMsg" class="form-msg" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+            <div class="notice">
+              Sent from <strong id="quickSender">—</strong>. Only send to people who asked to hear from you or who you are replying to directly. Their address joins your audience and is suppressed automatically if they unsubscribe.
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>Send a test to yourself</h2>
+                <p>Preview any email in your own inbox. Uses a sample name and business and does not touch the audience.</p>
+              </div>
+            </div>
+            <form id="testForm" class="form-grid" autocomplete="off">
+              <div class="field">
+                <label for="testTemplate">Email to preview</label>
+                <select id="testTemplate"></select>
+              </div>
+              <div class="field">
+                <label for="testEmail">Send preview to</label>
+                <input id="testEmail" type="email" maxlength="320" placeholder="you@cyberville.tech" required>
+              </div>
+              <div class="form-actions field-wide">
+                <button type="submit" class="btn btn-primary" id="testBtn">Send test</button>
+                <p id="testMsg" class="form-msg" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+            <div class="settings-preview">
+              <h3>Current sender</h3>
+              <dl>
+                <div><dt>From</dt><dd id="previewFrom">—</dd></div>
+                <div><dt>Reply-to</dt><dd id="previewReplyTo">—</dd></div>
+                <div><dt>Footer</dt><dd id="previewPostal">—</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+
+        <details class="advanced-drawer">
+          <summary>
+            <span>
+              <strong>Send to a group (batch)</strong>
+              <small>For opted-in audiences — up to <span id="batchSizeLabel">70</span> recipients per batch. Consent source, date and evidence are required for every recipient.</small>
+            </span>
+            <span class="drawer-chevron" aria-hidden="true">+</span>
+          </summary>
+          <article class="card send-card drawer-body">
+            <div class="card-head">
+              <div>
+                <h2>Send next batch</h2>
+                <p>Choose an email and send it to the next group of opted-in recipients.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="batchTemplate">Email to send</label>
+              <select id="batchTemplate"></select>
+            </div>
+            <div id="nextBatchBox" class="next-batch">
+              <span class="next-batch-label">Next batch</span>
+              <strong id="nextBatchName">Loading…</strong>
+              <p id="nextBatchMeta">—</p>
+            </div>
+            <div class="field">
+              <label for="scheduleAt">Schedule <span>optional — leave blank to send now</span></label>
+              <input id="scheduleAt" type="datetime-local">
+            </div>
+            <label class="check">
+              <input id="sendConfirm" type="checkbox">
+              <span>I confirm these recipients gave explicit opt-in, the consent records are accurate, and I want to send this batch.</span>
+            </label>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary" id="sendBatchBtn" disabled>Send next batch</button>
+              <p id="sendMsg" class="form-msg" role="status" aria-live="polite"></p>
+            </div>
+            <div class="notice">
+              Batches are capped at <strong id="batchCountNotice">70</strong> recipients. After this batch is sent or scheduled, the next batch becomes available. Use <a href="#" data-goto="settings">Settings</a> to review the sender and footer before sending.
+            </div>
+          </article>
+        </details>
+      </section>
+
+      <section id="panel-history" class="tab-panel" role="tabpanel" hidden>
+        <article class="card table-card">
+          <div class="card-head card-head-row">
+            <div>
+              <h2>Send history</h2>
+              <p>Broadcasts created from this desk and their Resend status.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-small" id="refreshHistoryBtn">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Batch</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Scheduled</th>
+                  <th>Sent</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr><td colspan="5" class="empty-cell">Loading history…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="panel-settings" class="tab-panel" role="tabpanel" hidden>
+        <article class="card settings-card">
+          <div class="card-head">
+            <div>
+              <h2>Sender &amp; footer details</h2>
+              <p>Pre-filled and ready to use. Change these only if your sender or footer details change; they are saved in this browser only.</p>
+            </div>
+          </div>
+          <form id="settingsForm" class="form-grid" autocomplete="off">
+            <div class="field">
+              <label for="setFromName">From name</label>
+              <input id="setFromName" type="text" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="setFromEmail">From email</label>
+              <input id="setFromEmail" type="email" maxlength="320" required>
+            </div>
+            <div class="field">
+              <label for="setReplyTo">Reply-to email</label>
+              <input id="setReplyTo" type="email" maxlength="320" required>
+            </div>
+            <div class="field">
+              <label for="setPostal">Business postal address</label>
+              <input id="setPostal" type="text" maxlength="240" required>
+            </div>
+            <div class="form-actions field-wide">
+              <button type="submit" class="btn btn-primary">Save settings</button>
+              <button type="button" class="btn btn-ghost" id="resetSettingsBtn">Reset to defaults</button>
+              <p id="settingsMsg" class="form-msg" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <div class="notice">
+            The sender domain must be <strong id="allowedDomainLabel">cyberville.tech</strong>. Use a real business postal address in the footer. Batch size is <strong id="settingsBatchSize">70</strong> recipients and is set on the server.
+          </div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

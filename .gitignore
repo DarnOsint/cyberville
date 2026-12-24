@@ -1,2 +1,5 @@
 .wrangler/
 .vercel
+.env
+.env.*
+!.env.example

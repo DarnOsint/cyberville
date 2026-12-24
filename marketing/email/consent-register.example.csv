@@ -1,0 +1,2 @@
+email,first_name,consent_status,consent_source,consent_date,consent_evidence,unsubscribed_at
+ada@example.com,Ada,opt_in,https://www.cyberville.tech/security-briefing,2026-12-20T10:30:00+01:00,Form submission export #1042,

@@ -50,14 +50,49 @@ The "Our Work" slider in `index.html` lists live client projects and products fr
 
 Rankings take a few weeks after indexing. Search Console shows exactly which queries you appear for.
 
+## Mail desk (`/mails`)
+`/mails` is a private, PIN-protected outreach desk for Cyberville emails. It is built as a static page (`mails.html`, `css/mails.css`, `js/mails.js`) backed by one Vercel function (`api/mails.js`) and Resend.
+
+- **Authentication:** `MAILS_PIN` (server-side only) plus an HMAC-signed HTTP-only session cookie using `MAILS_SESSION_SECRET`. The PIN never appears in browser code. Login attempts are rate-limited.
+- **Email presets:** four ready-to-send templates: Cybersecurity & staff training (`security`), CCTV installation & surveillance (`cctv`), Websites, apps & business systems (`software`), and Branding & visual identity (`branding`). Pick one in the Send tab; subjects are set per preset.
+- **One-to-one send:** the Send tab’s “Send to one person” form needs only an email address (first name and business name are optional) and sends immediately via Resend. It is for people who asked for the email or who you are replying to directly; the server records consent source `Direct request from recipient` and does not ask for consent fields.
+- **Recipients (group sends):** stored as Resend contacts in the `Cyberville Security Briefing` segment, with consent source, date and evidence saved as contact properties. Single add and CSV import (up to 500 rows) reject missing consent, public-forum/scraped/purchased sources and suppressed addresses. Duplicates are skipped.
+- **Batches:** recipients are grouped into batches of `MAILS_BATCH_SIZE` (default 70). The collapsible group-send panel sends the next batch now or schedules it with a chosen preset. Each batch is a Resend segment; sending uses Resend Broadcasts so merge tags and the hosted unsubscribe link are handled by Resend.
+- **Unsubscribe:** one-to-one emails include a signed one-click unsubscribe link and `List-Unsubscribe` headers; group broadcasts use Resend’s broadcast unsubscribe link. Both suppress the contact, and the desk also has a manual “Unsubscribe” action.
+- **Template sync:** emails live in `marketing/email/` (`security-growth`, `cctv`, `software`, `branding` as `.html` and `.txt`). After editing them run `node scripts/sync-mail-templates.mjs` to update `api/_lib/templates.js`.
+
+### Mail desk environment variables
+Copy `.env.example` to `.env.local` for local development and set the same values in Vercel for Production/Preview:
+
+| Variable | Purpose |
+| --- | --- |
+| `RESEND_API_KEY` | Resend API key for the verified `cyberville.tech` domain |
+| `MAILS_PIN` | Private desk PIN |
+| `MAILS_SESSION_SECRET` | Long random string used to sign session cookies |
+| `MAILS_FROM_NAME` | Default sender display name |
+| `MAILS_FROM_EMAIL` | Default sender email (must be on `MAILS_ALLOWED_DOMAIN`) |
+| `MAILS_REPLY_TO` | Default reply-to email |
+| `MAILS_POSTAL_ADDRESS` | Business postal address shown in the footer |
+| `MAILS_ALLOWED_DOMAIN` | Verified sending domain (`cyberville.tech`) |
+| `MAILS_BATCH_SIZE` | Recipients per batch (default 70, max 200) |
+
+Do not commit `.env.local`. The mail desk is local-only via `vercel dev` (source `.env.local` in the shell first if your CLI version does not load it):
+
+```bash
+set -a; source .env.local; set +a
+vercel dev --listen 3000
+```
+
+Then open http://localhost:3000/mails.
+
 ## Local Development
-No build tools needed. Just open `index.html` in a browser, or serve it:
+No build tools needed for the main site. Just open `index.html` in a browser, or serve it:
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Then visit http://localhost:8080
+Then visit http://localhost:8080. The `/mails` desk and `/api/mails` function require `vercel dev`.
 
 ## Deployment (Vercel)
 This is a static site — Vercel auto-detects it with no configuration:

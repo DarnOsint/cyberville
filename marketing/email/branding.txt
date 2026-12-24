@@ -1,0 +1,50 @@
+Subject: A sharper brand for {{company_name}}
+Preheader: Brand identity, logo design, marketing graphics and visual design for {{company_name}} from Cyberville.
+
+Hello {{first_name}},
+
+Your customers meet your business before they speak to you: on a flyer, a social post, a signboard or your website. When the look is inconsistent, it creates doubt. When it is clear and consistent, it builds trust.
+
+A strong brand is not just a logo. It is the same colours, tone and quality showing up everywhere {{company_name}} appears.
+
+I'm not writing because anything is wrong at {{company_name}}. Many good businesses simply outgrow the first logo they started with — and a thoughtful refresh can make every marketing effort work harder.
+
+ONE CLEAR LOOK, EVERYWHERE.
+
+Practical design built around your business, delivered in formats your team can actually use.
+
+A look people recognise
+Logo design and refinement, colour palette, typography and simple brand guidelines your team can follow consistently.
+
+Ready for every channel
+Social media graphics, flyers and banners, presentations, and website or landing page design that keeps the same look.
+
+DESIGNED TO BE USED — NOT JUST ADMIRED.
+
+We deliver editable, practical brand assets and can carry the same look into your website and digital products. Because Cyberville also builds websites and business software, your brand and your online presence can be handled by one team.
+
+Logo & identity  /  Brand guidelines  /  Social & print graphics  /  Website design
+
+One partner for brand and build. From the first visual identity to the website and systems behind it — Cyberville has delivered 30+ projects across 9+ industries.
+
+THINKING ABOUT A BRAND REFRESH?
+
+Send me a WhatsApp message with what your business does and what feels outdated. We'll arrange a short conversation and a free quote.
+
+Chat with Temi on WhatsApp:
+https://wa.me/2347070502236?text=Hi%20Temi%2C%20I%20read%20your%20email%20about%20Cyberville's%20branding%20and%20design.%20I'd%20like%20to%20discuss%20a%20brand%20refresh%20for%20my%20business.
+
+Free quote within 24 hours. No obligation.
+
+Best regards,
+Temi
+Cyberville Tech
+{{temi_email}}
++234 707 050 2236
+https://www.cyberville.tech/
+
+Cyberville Tech — Lagos, Juba, Nairobi and Addis Ababa
+{{postal_address}}
+
+You received this business introduction from Cyberville. To stop receiving further emails, unsubscribe here:
+{{unsubscribe_url}}
